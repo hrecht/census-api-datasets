@@ -20,7 +20,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: |
-            censusapi
+            censusapi, tidyr
 
       # Run R script to grab metadata and compare against saved .csv
       - name: Run update-metadata.R

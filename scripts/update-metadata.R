@@ -5,6 +5,7 @@
 # meaningful fields from full metadata at https://api.census.gov/data.json
 
 library(censusapi)
+library(tidyr)
 
 source("scripts/update-settings.R")
 
@@ -46,6 +47,14 @@ endpoints_new <- listCensusApis()
 # Sort (using base R to avoid extra dependencies)
 endpoints_new <- endpoints_new[order(endpoints_new$vintage, endpoints_new$name, decreasing = T),]
 row.names(endpoints_new) <- NULL
+
+# Census suddenly changed these into list cols
+endpoints_new <- endpoints_new |> 
+	unnest_wider(c(spatial, temporal), names_sep = "_")
+
+endpoints_new <- endpoints_new[, -which(names(endpoints_new) %in% c("temporal_@type", "spatial_@type"))]
+names(endpoints_new)[names(endpoints_new) == "temporal_description"] <- "temporal"
+names(endpoints_new)[names(endpoints_new) == "spatial_description"] <- "spatial"
 
 # Time of data checking for commit message and data saving
 current_time <- as.POSIXct(Sys.time(),
